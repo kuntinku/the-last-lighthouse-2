@@ -1,7 +1,7 @@
 // The frame: scene, actors, and every piece of interface, drawn each tick.
 // One job: turn the world into a picture. Game rules live in world.js.
 import { VIEW, PALETTE, GROUND_Y, shipProgress, starsForWin, DIALOGUE_CHARS_PER_SECOND } from './config.js';
-import { paintCliff, paintCottage, paintCellar, paintLampRoom, paintJetty, paintDawn, drawWren, drawTam, drawItemIcon } from './art.js';
+import { cliff, cottage, cellar, lampRoom, jetty, dawn, wren, tam, itemIcon } from './art.js';
 import { currentObjective, puzzleProgress } from './world.js';
 import { inventorySlots } from './inventory.js';
 import { spotLabel } from './input.js';
@@ -119,7 +119,7 @@ function packStrip(ctx, world) {
     ctx.lineWidth = slot.selected ? 3 : 1;
     rr(ctx, slot.x, slot.y, slot.size, slot.size, 8);
     ctx.stroke();
-    drawItemIcon(ctx, slot.itemId, slot.x + slot.size / 2, slot.y + slot.size / 2 + 4, 1);
+    itemIcon(ctx, slot.itemId, slot.x + slot.size / 2, slot.y + slot.size / 2 + 4, 1);
     ctx.fillStyle = PALETTE.textLight;
     ctx.font = '11px Georgia, serif';
     ctx.textAlign = 'center';
@@ -222,16 +222,16 @@ function scene(ctx, world) {
   const done = world.flags;
   const progress = shipProgress(world.shipElapsed);
   if (world.scene === 'cliff') {
-    paintCliff(ctx, world.time, progress, done.lampLit, world.beamAngle);
-    drawTam(ctx, 752, GROUND_Y, world.time);
+    cliff(ctx, world.time, progress, done.lampLit, world.beamAngle);
+    tam(ctx, 752, GROUND_Y, world.time);
   } else if (world.scene === 'cottage') {
-    paintCottage(ctx, world.time, done.catOnBench, done.lampLit, done.hasCrank, done.hasOil);
+    cottage(ctx, world.time, done.catOnBench, done.lampLit, done.hasCrank, done.hasOil);
   } else if (world.scene === 'cellar') {
-    paintCellar(ctx, world.time, done.chestOpen, done.hasPrism, done.hasRustyKey);
+    cellar(ctx, world.time, done.chestOpen, done.hasPrism, done.hasRustyKey);
   } else if (world.scene === 'jetty') {
-    paintJetty(ctx, world.time, progress, done.lampLit, done.hasWick, world.beamAngle, done.flagsAnswered);
+    jetty(ctx, world.time, progress, done.lampLit, done.hasWick, world.beamAngle, done.flagsAnswered);
   } else {
-    paintLampRoom(ctx, world.time, done.lampOiled, done.lampCleaned, done.wickFitted, done.prismFitted, done.lampLit, done.lampRaised, world.beamAngle, progress, done.crankAttached);
+    lampRoom(ctx, world.time, done.lampOiled, done.lampCleaned, done.wickFitted, done.prismFitted, done.lampLit, done.lampRaised, world.beamAngle, progress, done.crankAttached);
   }
   // Wren's shadow, then Wren herself.
   ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
@@ -239,7 +239,7 @@ function scene(ctx, world) {
   ctx.ellipse(world.wren.x, GROUND_Y + 2, 26, 6, 0, 0, Math.PI * 2);
   ctx.fill();
   const carrying = world.selectedItem === 'oilcan' ? 'oilcan' : world.selectedItem === 'crank' ? 'crank' : world.selectedItem === 'wick' ? 'wick' : world.selectedItem === 'prism' ? 'prism' : null;
-  drawWren(ctx, world.wren.x, GROUND_Y, world.wren.facing, world.wren.walking, world.wren.walkPhase, carrying);
+  wren(ctx, world.wren.x, GROUND_Y, world.wren.facing, world.wren.walking, world.wren.walkPhase, carrying);
   // Lightning, right after thunder: a white sheet over the open-air scenes.
   if (world.flash > 0 && (world.scene === 'cliff' || world.scene === 'jetty')) {
     ctx.fillStyle = `rgba(230, 235, 255, ${world.flash * 0.35})`;
@@ -248,7 +248,7 @@ function scene(ctx, world) {
 }
 
 function titleScreen(ctx, world) {
-  paintCliff(ctx, world.time, 0.12, false, -0.6);
+  cliff(ctx, world.time, 0.12, false, -0.6);
   ctx.fillStyle = 'rgba(10, 10, 24, 0.45)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.textAlign = 'center';
@@ -275,7 +275,7 @@ function titleScreen(ctx, world) {
 }
 
 function winScreen(ctx, world) {
-  paintDawn(ctx, world.time);
+  dawn(ctx, world.time);
   ctx.fillStyle = 'rgba(10, 10, 24, 0.5)';
   rr(ctx, 290, 70, 700, 350, 16);
   ctx.fill();
