@@ -5,6 +5,9 @@ export const GROUND_Y = 460; // the walk line: above the dialogue box, so Wren a
 export const WALK_SPEED = 150; // pixels per second
 export const SHIP_DEADLINE_SECONDS = 540; // the ship reaches the rocks after 9 minutes
 export const DIALOGUE_CHARS_PER_SECOND = 34;
+export const THUNDER_FIRST_SECONDS = 26; // the first distant thunder, then every 24–44 seconds
+export const THUNDER_GAP_MIN = 24;
+export const THUNDER_GAP_MAX = 44;
 
 // Dusk palette: deep indigo sea and sky, warm amber lamplight.
 export const PALETTE = {
@@ -18,6 +21,8 @@ export const PALETTE = {
   cliffLight: '#4a3f4d',
   cottageWall: '#5a3d2b',
   cottageFloor: '#3d2a1e',
+  cellarWall: '#3a3230',
+  cellarFloor: '#241c18',
   lampBrass: '#c9973f',
   lampGlow: '#ffd98a',
   wrenCoat: '#f2c230',
@@ -25,6 +30,7 @@ export const PALETTE = {
   tamCoat: '#3f6d8e',
   jettyWood: '#6b4a2f',
   jettyWoodDark: '#4a3220',
+  flagGreen: '#4a7a3d',
   dialogueBg: 'rgba(12, 12, 26, 0.88)',
   dialogueBorder: '#f2c230',
   inventoryBg: 'rgba(12, 12, 26, 0.82)',

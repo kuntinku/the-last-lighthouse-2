@@ -18,20 +18,25 @@ function stageHover(world, spotId, mouseX, mouseY) {
   world.mouse = { x: mouseX, y: mouseY };
 }
 
+// The shared staging for a mid-game shot: Tam met, matches in hand.
+function stageMidGame(world, scene, shipElapsed, inventory, wrenX) {
+  world.scene = scene;
+  world.shipElapsed = shipElapsed;
+  world.flags.metTam = true;
+  world.flags.hasMatches = true;
+  world.inventory = inventory;
+  world.wren.x = wrenX;
+  world.wren.facing = 1;
+}
+
 export function stageShot(name, world) {
   world.screen = 'play';
   world.frozen = true;
   world.time = 5.0; // a moment when the "click to continue" blink is bright
   if (name === 'cottage') {
-    world.scene = 'cottage';
-    world.shipElapsed = 110;
-    world.flags.metTam = true;
-    world.flags.hasMatches = true;
+    stageMidGame(world, 'cottage', 110, ['matches', 'oilcan', 'key'], 470);
     world.flags.hasOil = true;
     world.flags.hasKey = true;
-    world.inventory = ['matches', 'oilcan', 'key'];
-    world.wren.x = 470;
-    world.wren.facing = 1;
     stageDialogue(world, [
       { speaker: 'Wren', text: 'Marmalade is sitting on the crank handle, guarding it like treasure. Of course she is.' },
     ]);
@@ -39,17 +44,11 @@ export function stageShot(name, world) {
     return;
   }
   if (name === 'jetty') {
-    world.scene = 'jetty';
-    world.shipElapsed = 180;
-    world.flags.metTam = true;
-    world.flags.hasMatches = true;
+    stageMidGame(world, 'jetty', 180, ['matches', 'oilcan', 'key', 'crank'], 470);
     world.flags.hasOil = true;
     world.flags.hasKey = true;
     world.flags.hasCrank = true;
     world.flags.catOnBench = false;
-    world.inventory = ['matches', 'oilcan', 'key', 'crank'];
-    world.wren.x = 470;
-    world.wren.facing = 1;
     stageDialogue(world, [
       { speaker: 'Wren', text: 'A spare wick, white as new rope. The lamp is waiting for it.' },
     ]);
@@ -57,10 +56,7 @@ export function stageShot(name, world) {
     return;
   }
   if (name === 'lamproom') {
-    world.scene = 'lamp';
-    world.shipElapsed = 260;
-    world.flags.metTam = true;
-    world.flags.hasMatches = true;
+    stageMidGame(world, 'lamp', 260, ['matches', 'cloth'], 520);
     world.flags.hasOil = true;
     world.flags.hasKey = true;
     world.flags.hasCrank = true;
@@ -70,11 +66,9 @@ export function stageShot(name, world) {
     world.flags.lampOiled = true;
     world.flags.lampCleaned = true;
     world.flags.wickFitted = true;
+    world.flags.prismFitted = true;
     world.flags.lampLit = true;
     world.flags.catOnBench = false;
-    world.inventory = ['matches', 'cloth'];
-    world.wren.x = 520;
-    world.wren.facing = 1;
     stageDialogue(world, [
       { speaker: '', text: 'The match flares — and the wick catches. The great lamp burns again, gold as sunrise.' },
     ]);
@@ -88,14 +82,8 @@ export function stageShot(name, world) {
     return;
   }
   // The cover: the cliff at dusk, Tam talking, oil in hand.
-  world.scene = 'cliff';
-  world.shipElapsed = 65;
-  world.flags.metTam = true;
-  world.flags.hasMatches = true;
+  stageMidGame(world, 'cliff', 65, ['matches', 'oilcan'], 560);
   world.flags.hasOil = true;
-  world.inventory = ['matches', 'oilcan'];
-  world.wren.x = 560;
-  world.wren.facing = 1;
   stageDialogue(world, [
     { speaker: 'Old Tam', text: 'There’s the oil. Now the lamp room door — the key’s under the cottage mat, where it always is. Don’t tell the gulls.' },
   ]);

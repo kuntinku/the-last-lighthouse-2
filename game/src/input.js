@@ -7,7 +7,7 @@ import { ITEM_DEFS } from './world.js';
 import { slotAtPoint, toggleSelectedItem } from './inventory.js';
 import { currentHint } from './world.js';
 
-export const VERB_WORDS = {
+export const VERBS = {
   talk: 'Talk to',
   take: 'Take',
   open: 'Open',
@@ -17,7 +17,7 @@ export const VERB_WORDS = {
 };
 
 // Where a point in the window sits in the game's 1280x720 view.
-export function toGamePoint(canvas, clientX, clientY) {
+export function toGame(canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   return {
     x: ((clientX - rect.left) / rect.width) * VIEW.width,
@@ -25,7 +25,7 @@ export function toGamePoint(canvas, clientX, clientY) {
   };
 }
 
-export function hotspotAtPoint(world, x, y) {
+export function spotAt(world, x, y) {
   const spots = hotspotsForScene(world);
   for (let i = spots.length - 1; i >= 0; i -= 1) {
     const spot = spots[i];
@@ -35,20 +35,20 @@ export function hotspotAtPoint(world, x, y) {
 }
 
 // The label the cursor shows: what this click would do.
-export function hoverLabel(world, spot) {
+export function spotLabel(world, spot) {
   if (!spot) return null;
-  if (world.selectedItem) return `Use ${itemName(world)} on ${spot.label}`;
-  return `${VERB_WORDS[spot.verb] ?? 'Use'} ${spot.label}`;
+  if (world.selectedItem) return `Use ${heldName(world)} on ${spot.label}`;
+  return `${VERBS[spot.verb] ?? 'Use'} ${spot.label}`;
 }
 
-function itemName(world) {
+function heldName(world) {
   if (!world.selectedItem) return '';
   return ITEM_DEFS[world.selectedItem].name;
 }
 
 // A click on a hotspot: walk there first, then do the thing. A click on the
 // bare ground: just walk. A click on an inventory slot: pick the item up.
-export function clickAt(world, x, y, button) {
+export function click(world, x, y, button) {
   if (world.screen !== 'play') return 'screen';
   if (world.dialogue) {
     advanceDialogue(world);
@@ -63,7 +63,7 @@ export function clickAt(world, x, y, button) {
     toggleSelectedItem(world, slot.itemId);
     return 'inventory';
   }
-  const spot = hotspotAtPoint(world, x, y);
+  const spot = spotAt(world, x, y);
   if (spot) {
     if (button === 2) {
       // Right-click looks, without walking anywhere.
@@ -85,13 +85,13 @@ export function clickAt(world, x, y, button) {
 }
 
 // The hint button and the mute button live in the top-right corner.
-export function buttonAtPoint(x, y) {
+export function buttonAt(x, y) {
   if (x >= 1080 && x <= 1170 && y >= 14 && y <= 44) return 'hint';
   if (x >= 1180 && x <= 1240 && y >= 14 && y <= 44) return 'mute';
   return null;
 }
 
-export function pressButton(world, button, onMute) {
+export function press(world, button, onMute) {
   if (button === 'hint') {
     say(world, [{ speaker: 'Old Tam', text: currentHint(world) }]);
     return 'hint';
@@ -105,7 +105,7 @@ export function pressButton(world, button, onMute) {
 
 // Keyboard: walk with arrows, Tab cycles hotspots, Enter uses the hovered one,
 // L looks at it, Esc puts the item away, M mutes.
-export function keyDown(world, key, onMute) {
+export function keys(world, key, onMute) {
   if (world.screen !== 'play') return null;
   if (world.dialogue) {
     if (key === 'Enter' || key === ' ') {
@@ -134,7 +134,7 @@ export function keyDown(world, key, onMute) {
     return 'cycle';
   }
   if (key === 'Enter' || key === ' ') {
-    const spot = world.hover ?? hotspotAtPoint(world, wren.x, GROUND_Y);
+    const spot = world.hover ?? spotAt(world, wren.x, GROUND_Y);
     if (!spot) return null;
     if (world.selectedItem) {
       const itemId = world.selectedItem;

@@ -1,5 +1,5 @@
 // A tiny seeded random generator, so the screenshots are the same every run.
-// One job: deterministic randomness for waves, gulls and sparks.
+// One job: deterministic randomness for waves, gulls, sparks and thunder.
 export function mulberry32(seed) {
   let state = seed >>> 0;
   return function nextRandom() {
@@ -25,4 +25,9 @@ export function shuffleSeeded(random, list) {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+// A number in [min, max) from a seeded random function: thunder gaps, gull cries.
+export function rangeRandom(random, min, max) {
+  return min + random() * (max - min);
 }

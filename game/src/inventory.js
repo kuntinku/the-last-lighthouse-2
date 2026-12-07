@@ -44,3 +44,9 @@ export function selectedItemName(world) {
 export function carriedCount(world) {
   return world.inventory.length;
 }
+
+// True when Wren carries something the lamp still needs: the strip's caption
+// can nudge her toward the lamp room instead of wandering.
+export function carriesLampPiece(world) {
+  return world.inventory.some((itemId) => itemId === 'oilcan' || itemId === 'cloth' || itemId === 'wick' || itemId === 'prism' || itemId === 'matches');
+}

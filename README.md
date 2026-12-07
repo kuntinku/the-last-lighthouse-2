@@ -14,11 +14,18 @@ The lamp has gone out on the worst night of the year, and the *Meridian* is comi
 in blind. You are **Wren**, the lighthouse keeper's apprentice, and you have one
 night to relight the great lamp before the ship reaches the rocks.
 
-Talk to **Old Tam**, the keeper, who remembers everything you have done. Fetch the
-oil, find the key under the doormat, coax Marmalade the cat off the crank handle,
-walk down to the jetty for a spare wick — the old one is burnt to a stump — clean
-the sooty glass, strike a match, and haul the burning lamp into the lens, while
-the ship draws closer on the horizon.
+Talk to **Old Tam**, the keeper, who remembers everything you have done — and tells
+a tale of the old days when you chat with nothing to show him. Fetch the oil, find
+the key under the doormat, coax Marmalade the cat off the crank handle, walk down
+to the jetty for a spare wick — the old one is burnt to a stump — then slip through
+the trapdoor into the cellar, where a rusty key in a barrel opens the chest that
+holds the spare prism, because the lens is cracked and no match will light it
+without one. Clean the sooty glass, fit the wick and the prism, strike a match,
+and haul the burning lamp into the lens, while the ship draws closer on the horizon
+and thunder rolls in from the sea.
+
+When the light is up, climb to the jetty once more and hoist the green flag, and
+the *Meridian* will answer with her own lamp.
 
 ## How to play
 
@@ -29,7 +36,8 @@ the ship draws closer on the horizon.
   **Esc** puts an item away, **M** mutes.
 - The **? Hint** button asks Tam what to do next. The **Meridian meter** at the top
   shows how close the ship is — if she reaches the rocks, you get one more try.
-- Four places to explore: the cliff, the cottage, the jetty, and the lamp room.
+- Five places to explore: the cliff, the cottage, the cellar, the jetty, and the
+  lamp room. Sixteen steps stand between Wren and a lit lamp.
 
 ## Play it
 
@@ -39,9 +47,10 @@ node serve.ts
 ```
 
 No build step, no network, no assets: every picture and every sound is drawn and
-synthesised in code (plain canvas 2D and WebAudio). The screenshots in
-`screenshots/` are real renders of the game, staged with `?shot=cliff|cottage|
-jetty|lamproom` (see `shots.json`).
+synthesised in code (plain canvas 2D and WebAudio) — wind, gulls, water, distant
+thunder and the drip in the cellar. The screenshots in `screenshots/` are real
+renders of the game, staged with `?shot=cliff|cottage|jetty|lamproom` (see
+`shots.json`).
 
 ## The code
 
@@ -50,11 +59,11 @@ jetty|lamproom` (see `shots.json`).
 | `game/src/main.js` | Boot, the game loop, the screens in between |
 | `game/src/world.js` | Scenes, hotspots, items and the puzzle chain |
 | `game/src/dialogue.js` | Every word, and how Tam remembers what you did |
-| `game/src/art.js` | Every picture: the cliff, the cottage, the jetty, the lamp room, the dawn |
+| `game/src/art.js` | Every picture: the cliff, the cottage, the cellar, the jetty, the lamp room, the dawn |
 | `game/src/render.js` | The frame: scene, actors, dialogue box, inventory strip |
 | `game/src/input.js` | Pointer and keyboard, and what the cursor says |
 | `game/src/inventory.js` | The pack: what Wren carries, what is selected |
-| `game/src/audio.js` | Wind, gulls, water and chimes, all synthesised |
+| `game/src/audio.js` | Wind, gulls, thunder, drips and chimes, all synthesised |
 | `game/src/config.js` | Tuning, palette and layout constants |
 | `game/src/random.js` | Seeded random, so the screenshots are the same every run |
 | `game/src/shots.js` | The deterministic screenshot scenes |

@@ -1,17 +1,17 @@
 // All sound is synthesised with WebAudio: no audio files, no network.
-// One job: wind ambience, gull cries and the little chimes the game plays.
-let audioContext = null;
+// One job: wind ambience, gull cries, distant thunder and the little chimes.
+let audioCtx = null;
 let muted = false;
-let windNodes = null;
+let wind = null;
 
-function ensureContext() {
-  if (audioContext === null) {
+function ensureAudio() {
+  if (audioCtx === null) {
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) return null;
-    audioContext = new AudioCtor();
+    audioCtx = new AudioCtor();
   }
-  if (audioContext.state === 'suspended') void audioContext.resume();
-  return audioContext;
+  if (audioCtx.state === 'suspended') void audioCtx.resume();
+  return audioCtx;
 }
 
 export function isMuted() {
@@ -20,14 +20,14 @@ export function isMuted() {
 
 export function toggleMute() {
   muted = !muted;
-  if (windNodes) windNodes.gain.gain.value = muted ? 0 : 0.05;
+  if (wind) wind.gain.gain.value = muted ? 0 : 0.05;
   return muted;
 }
 
 // A soft looping wind made of filtered noise. Starts on the first click.
 export function startWind() {
-  const ctx = ensureContext();
-  if (!ctx || windNodes) return;
+  const ctx = ensureAudio();
+  if (!ctx || wind) return;
   const length = ctx.sampleRate * 2;
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -42,7 +42,7 @@ export function startWind() {
   gain.gain.value = muted ? 0 : 0.05;
   source.connect(filter).connect(gain).connect(ctx.destination);
   source.start();
-  windNodes = { source, gain };
+  wind = { source, gain };
   // The wind breathes: its filter slowly opens and closes.
   const lfo = ctx.createOscillator();
   lfo.frequency.value = 0.07;
@@ -52,8 +52,8 @@ export function startWind() {
   lfo.start();
 }
 
-function tone(frequency, seconds, type, volume, when = 0) {
-  const ctx = ensureContext();
+function note(frequency, seconds, type, volume, when = 0) {
+  const ctx = ensureAudio();
   if (!ctx || muted) return;
   const start = ctx.currentTime + when;
   const osc = ctx.createOscillator();
@@ -68,8 +68,8 @@ function tone(frequency, seconds, type, volume, when = 0) {
   osc.stop(start + seconds + 0.05);
 }
 
-function noiseBurst(seconds, volume, frequency = 1200) {
-  const ctx = ensureContext();
+function burst(seconds, volume, frequency = 1200) {
+  const ctx = ensureAudio();
   if (!ctx || muted) return;
   const length = Math.floor(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -87,21 +87,21 @@ function noiseBurst(seconds, volume, frequency = 1200) {
 }
 
 export function playPickup() {
-  tone(660, 0.12, 'sine', 0.16);
-  tone(990, 0.18, 'sine', 0.14, 0.08);
+  note(660, 0.12, 'sine', 0.16);
+  note(990, 0.18, 'sine', 0.14, 0.08);
 }
 
 export function playClick() {
-  tone(520, 0.06, 'triangle', 0.1);
+  note(520, 0.06, 'triangle', 0.1);
 }
 
 export function playTalk() {
-  tone(330, 0.08, 'sine', 0.08);
-  tone(392, 0.08, 'sine', 0.08, 0.07);
+  note(330, 0.08, 'sine', 0.08);
+  note(392, 0.08, 'sine', 0.08, 0.07);
 }
 
 export function playDoorCreak() {
-  const ctx = ensureContext();
+  const ctx = ensureAudio();
   if (!ctx || muted) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -116,9 +116,48 @@ export function playDoorCreak() {
   osc.stop(ctx.currentTime + 0.6);
 }
 
+// Distant thunder: a low rumble that rolls in and fades, with a crack first.
+export function playThunder() {
+  const ctx = ensureAudio();
+  if (!ctx || muted) return;
+  burst(0.18, 0.2, 900);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(70, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 1.4);
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.09, ctx.currentTime + 0.15);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.5);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 220;
+  osc.connect(filter).connect(gain).connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 1.6);
+}
+
+// A single drip in the cellar: a short falling sine, quiet on purpose.
+export function playDrip() {
+  const ctx = ensureAudio();
+  if (!ctx || muted) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  const start = ctx.currentTime;
+  osc.frequency.setValueAtTime(620, start);
+  osc.frequency.exponentialRampToValueAtTime(240, start + 0.12);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(0.05, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + 0.2);
+}
+
 // Water lapping at the jetty: a low wash of noise that falls away.
 export function playSplash() {
-  const ctx = ensureContext();
+  const ctx = ensureAudio();
   if (!ctx || muted) return;
   const length = Math.floor(ctx.sampleRate * 0.7);
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -134,28 +173,34 @@ export function playSplash() {
   gain.gain.value = 0.16;
   source.connect(filter).connect(gain).connect(ctx.destination);
   source.start();
-  tone(196, 0.25, 'sine', 0.06, 0.05);
+  note(196, 0.25, 'sine', 0.06, 0.05);
 }
 
 // The telescope's brass click as Wren swings it round to the ship.
 export function playTelescope() {
-  tone(880, 0.07, 'triangle', 0.1);
-  tone(1175, 0.1, 'triangle', 0.1, 0.08);
+  note(880, 0.07, 'triangle', 0.1);
+  note(1175, 0.1, 'triangle', 0.1, 0.08);
+}
+
+// The flag snapping up the pole: a rising pair of notes.
+export function playFlag() {
+  note(784, 0.1, 'triangle', 0.12);
+  note(1047, 0.16, 'triangle', 0.12, 0.09);
 }
 
 export function playMatchStrike() {
-  noiseBurst(0.25, 0.22, 2600);
-  tone(180, 0.3, 'sine', 0.1, 0.05);
+  burst(0.25, 0.22, 2600);
+  note(180, 0.3, 'sine', 0.1, 0.05);
 }
 
 export function playLampLit() {
-  tone(523, 0.25, 'sine', 0.14);
-  tone(659, 0.25, 'sine', 0.14, 0.12);
-  tone(784, 0.4, 'sine', 0.14, 0.24);
+  note(523, 0.25, 'sine', 0.14);
+  note(659, 0.25, 'sine', 0.14, 0.12);
+  note(784, 0.4, 'sine', 0.14, 0.24);
 }
 
 export function playGullCry() {
-  const ctx = ensureContext();
+  const ctx = ensureAudio();
   if (!ctx || muted) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -174,10 +219,10 @@ export function playGullCry() {
 
 export function playWinFanfare() {
   const notes = [523, 659, 784, 1047, 784, 1047];
-  notes.forEach((note, i) => tone(note, 0.35, 'triangle', 0.16, i * 0.16));
+  notes.forEach((pitch, i) => note(pitch, 0.35, 'triangle', 0.16, i * 0.16));
 }
 
 export function playFailHorn() {
-  tone(196, 0.7, 'sawtooth', 0.08);
-  tone(147, 0.9, 'sawtooth', 0.08, 0.5);
+  note(196, 0.7, 'sawtooth', 0.08);
+  note(147, 0.9, 'sawtooth', 0.08, 0.5);
 }

@@ -582,7 +582,160 @@ export function paintCottage(ctx, time, catOnBench, lampLit, hasCrank, hasOil) {
 }
 
 // ---- The jetty, down the wooden steps from the cliff ----
-export function paintJetty(ctx, time, shipProgressValue, lampLit, hasWick, beamAngle) {
+// The cellar under the cottage: stone walls, a shaft of light from the
+// trapdoor above, a barrel, a locked chest, and one slow, patient drip.
+export function paintCellar(ctx, time, chestOpen, hasPrism, hasRustyKey) {
+  // Stone walls, cool and dark, and a floor of worn slabs.
+  ctx.fillStyle = PALETTE.cellarWall;
+  ctx.fillRect(0, 0, VIEW.width, 470);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+  for (let row = 0; row < 5; row += 1) {
+    for (let col = 0; col < 9; col += 1) {
+      const bx = col * 150 + (row % 2 === 0 ? 0 : 75);
+      ctx.fillRect(bx, 40 + row * 80, 140, 4);
+    }
+  }
+  ctx.fillStyle = PALETTE.cellarFloor;
+  ctx.fillRect(0, 470, VIEW.width, 250);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+  for (let i = 0; i < 8; i += 1) {
+    ctx.fillRect(120 + i * 150, 470 + (i % 3) * 60, 130, 3);
+  }
+  // The shaft of lamplight falling from the trapdoor above.
+  ctx.fillStyle = 'rgba(255, 217, 138, 0.10)';
+  ctx.beginPath();
+  ctx.moveTo(480, 0);
+  ctx.lineTo(620, 0);
+  ctx.lineTo(700, 470);
+  ctx.lineTo(400, 470);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 217, 138, 0.16)';
+  ctx.beginPath();
+  ctx.ellipse(550, 470, 150, 18, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // The cobweb in the top-right corner, strung between two beams.
+  ctx.strokeStyle = 'rgba(220, 220, 230, 0.35)';
+  ctx.lineWidth = 1.5;
+  for (let r = 1; r <= 4; r += 1) {
+    ctx.beginPath();
+    ctx.arc(1150, 110, r * 26, Math.PI / 2, Math.PI);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(1150, 110);
+  ctx.lineTo(1040, 110);
+  ctx.moveTo(1150, 110);
+  ctx.lineTo(1150, 220);
+  ctx.moveTo(1150, 110);
+  ctx.lineTo(1075, 185);
+  ctx.stroke();
+
+  // The drip from the ceiling, falling slow as a clock, into its puddle.
+  const dropY = 80 + ((time * 45) % 360);
+  ctx.fillStyle = 'rgba(180, 210, 235, 0.8)';
+  ctx.beginPath();
+  ctx.arc(925, dropY, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(180, 210, 235, 0.35)';
+  ctx.lineWidth = 2;
+  const ripple = ((time * 45) % 360) / 360;
+  ctx.beginPath();
+  ctx.ellipse(925, 472, 14 + ripple * 40, 5 + ripple * 8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // The barrel: oak staves, iron hoops, and — until Wren finds it — the
+  // rusty key resting on its lid, glinting in the trapdoor light.
+  ctx.save();
+  ctx.translate(235, 400);
+  ctx.fillStyle = '#6b4a2f';
+  ctx.beginPath();
+  ctx.moveTo(-70, -60);
+  ctx.quadraticCurveTo(-82, 0, -70, 60);
+  ctx.lineTo(70, 60);
+  ctx.quadraticCurveTo(82, 0, 70, -60);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#3a2a1a';
+  ctx.lineWidth = 3;
+  for (const sx of [-40, 0, 40]) {
+    ctx.beginPath();
+    ctx.moveTo(sx, -62);
+    ctx.quadraticCurveTo(sx + 6, 0, sx, 62);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#4a4a52';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-76, -38);
+  ctx.quadraticCurveTo(0, -28, 76, -38);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-80, 38);
+  ctx.quadraticCurveTo(0, 48, 80, 38);
+  ctx.stroke();
+  if (!hasRustyKey) {
+    drawRustyKey(ctx, 0, -68, 0.8);
+    const glint = 0.5 + 0.5 * Math.sin(time * 3);
+    radialGlow(ctx, 0, -68, 22, '#ffd98a', glint * 0.5);
+  }
+  ctx.restore();
+
+  // The chest: brass-banded and locked while shut; open, its lid thrown back
+  // and the spare prism inside until Wren takes it.
+  ctx.save();
+  ctx.translate(635, 400);
+  if (chestOpen) {
+    ctx.fillStyle = '#4a3220';
+    ctx.save();
+    ctx.translate(-90, -70);
+    ctx.rotate(-0.9);
+    ctx.fillRect(0, -30, 180, 30);
+    ctx.restore();
+    ctx.fillStyle = '#2a1c10';
+    ctx.fillRect(-90, -70, 180, 70);
+    if (!hasPrism) {
+      drawPrism(ctx, 0, -40, 1.1);
+      const glint = 0.5 + 0.5 * Math.sin(time * 3);
+      radialGlow(ctx, 0, -40, 30, '#c8e1ff', glint * 0.6);
+    }
+  } else {
+    ctx.fillStyle = '#5a3d2b';
+    ctx.fillRect(-90, -70, 180, 70);
+    ctx.fillStyle = '#4a3220';
+    ctx.beginPath();
+    ctx.ellipse(0, -70, 90, 26, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#c9973f';
+    ctx.fillRect(-8, -48, 16, 26);
+    ctx.beginPath();
+    ctx.arc(0, -30, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#1c1c26';
+    ctx.fill();
+    ctx.strokeStyle = '#c9973f';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-60, -72);
+    ctx.lineTo(-60, 0);
+    ctx.moveTo(60, -72);
+    ctx.lineTo(60, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // A jar and a coiled rope, because a keeper's cellar is never empty.
+  ctx.fillStyle = '#3f4a3a';
+  ctx.beginPath();
+  ctx.ellipse(120, 445, 26, 30, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#4a5a44';
+  ctx.beginPath();
+  ctx.ellipse(1120, 445, 30, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+export function paintJetty(ctx, time, shipProgressValue, lampLit, hasWick, beamAngle, flagsAnswered) {
   ctx.fillStyle = linearGradient(ctx, 0, 0, 0, 300, [
     [0, PALETTE.skyTop],
     [0.55, PALETTE.skyMid],
@@ -631,6 +784,39 @@ export function paintJetty(ctx, time, shipProgressValue, lampLit, hasWick, beamA
     ctx.fill();
     ctx.restore();
   }
+
+  // The flagpole at the cliff's edge, and the ship's answering lamp.
+  ctx.save();
+  ctx.strokeStyle = '#8a6d2f';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(1210, 180);
+  ctx.lineTo(1210, 460);
+  ctx.stroke();
+  ctx.fillStyle = '#c9973f';
+  ctx.beginPath();
+  ctx.arc(1210, 176, 6, 0, Math.PI * 2);
+  ctx.fill();
+  if (flagsAnswered) {
+    // The green flag, flying: the ship answers with its own lamp.
+    const wave = Math.sin(time * 4) * 4;
+    ctx.fillStyle = PALETTE.flagGreen;
+    ctx.beginPath();
+    ctx.moveTo(1210, 182);
+    ctx.lineTo(1256, 194 + wave);
+    ctx.lineTo(1210, 208);
+    ctx.closePath();
+    ctx.fill();
+    const blink = 0.45 + 0.55 * Math.sin(time * 3);
+    radialGlow(ctx, shipX - 12, shipY - 16, 18, '#ffd98a', blink * 0.8);
+  } else {
+    // Furled at the foot of the pole, waiting for a reason to fly.
+    ctx.fillStyle = '#3d5a33';
+    ctx.beginPath();
+    ctx.ellipse(1210, 448, 14, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 
   // The cliff edge behind the jetty, where the steps come down.
   ctx.fillStyle = '#23202e';
@@ -796,7 +982,7 @@ export function paintJetty(ctx, time, shipProgressValue, lampLit, hasWick, beamA
 }
 
 // ---- The lamp room, at the top of the tower ----
-export function paintLampRoom(ctx, time, lampOiled, lampCleaned, wickFitted, lampLit, lampRaised, beamAngle, shipProgressValue, crankAttached) {
+export function paintLampRoom(ctx, time, lampOiled, lampCleaned, wickFitted, prismFitted, lampLit, lampRaised, beamAngle, shipProgressValue, crankAttached) {
   ctx.fillStyle = linearGradient(ctx, 0, 0, 0, VIEW.height, [
     [0, '#1d2b3a'],
     [0.6, '#24384a'],
@@ -985,6 +1171,38 @@ export function paintLampRoom(ctx, time, lampOiled, lampCleaned, wickFitted, lam
     ctx.quadraticCurveTo(12, 152, 0, 170);
     ctx.quadraticCurveTo(-12, 152, 0, 132 + flicker);
     ctx.fill();
+  }
+  // The prism: a jagged crack across the lens until the spare is fitted,
+  // and a bright faceted glint once it is.
+  if (lampCleaned && !prismFitted) {
+    ctx.strokeStyle = 'rgba(20, 20, 26, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-46, 30);
+    ctx.lineTo(-20, 70);
+    ctx.lineTo(-34, 110);
+    ctx.lineTo(-6, 140);
+    ctx.lineTo(12, 180);
+    ctx.lineTo(40, 210);
+    ctx.stroke();
+  }
+  if (prismFitted) {
+    ctx.fillStyle = lampLit ? 'rgba(255, 244, 200, 0.9)' : 'rgba(220, 235, 255, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(0, 66);
+    ctx.lineTo(26, 120);
+    ctx.lineTo(0, 174);
+    ctx.lineTo(-26, 120);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 66);
+    ctx.lineTo(0, 174);
+    ctx.moveTo(-26, 120);
+    ctx.lineTo(26, 120);
+    ctx.stroke();
   }
   // Oil and soot tell the lamp's story on its glass.
   if (lampOiled && !lampCleaned) {
@@ -1178,6 +1396,7 @@ export function drawWren(ctx, x, y, facing, walking, walkPhase, carrying) {
   if (carrying === 'oilcan') drawOilCan(ctx, 26, -30, 0.7);
   if (carrying === 'crank') drawCrankHandle(ctx, 26, -30, 0.7);
   if (carrying === 'wick') drawWick(ctx, 26, -30, 0.7);
+  if (carrying === 'prism') drawPrism(ctx, 26, -30, 0.7);
   ctx.restore();
 }
 
@@ -1468,6 +1687,64 @@ export function drawWick(ctx, x, y, scale = 1) {
 }
 
 // One icon per inventory item id, used by the inventory strip.
+// The spare prism: a faceted diamond of glass, catching what little light
+// there is. Drawn at its own centre, about 30 pixels across.
+export function drawPrism(ctx, x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = 'rgba(200, 225, 255, 0.9)';
+  ctx.beginPath();
+  ctx.moveTo(0, -16);
+  ctx.lineTo(13, 0);
+  ctx.lineTo(0, 16);
+  ctx.lineTo(-13, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -16);
+  ctx.lineTo(0, 16);
+  ctx.moveTo(-13, 0);
+  ctx.lineTo(13, 0);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.beginPath();
+  ctx.moveTo(-4, -8);
+  ctx.lineTo(2, -10);
+  ctx.lineTo(-1, -2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// The rusty key: an old iron key, orange with rust at the teeth.
+export function drawRustyKey(ctx, x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = '#7a4a28';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(-6, 0, 7, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(1, 0);
+  ctx.lineTo(16, 0);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(12, 0);
+  ctx.lineTo(12, 6);
+  ctx.moveTo(16, 0);
+  ctx.lineTo(16, 6);
+  ctx.stroke();
+  ctx.fillStyle = '#a86a3a';
+  ctx.fillRect(10, -2, 3, 3);
+  ctx.fillRect(14, -2, 3, 3);
+  ctx.restore();
+}
+
 export function drawItemIcon(ctx, itemId, x, y, scale = 1) {
   if (itemId === 'oilcan') drawOilCan(ctx, x, y, scale);
   else if (itemId === 'crank') drawCrankHandle(ctx, x, y, scale);
@@ -1475,4 +1752,6 @@ export function drawItemIcon(ctx, itemId, x, y, scale = 1) {
   else if (itemId === 'matches') drawMatches(ctx, x, y, scale);
   else if (itemId === 'cloth') drawLensCloth(ctx, x, y, scale);
   else if (itemId === 'wick') drawWick(ctx, x, y, scale);
+  else if (itemId === 'prism') drawPrism(ctx, x, y, scale);
+  else if (itemId === 'rustykey') drawRustyKey(ctx, x, y, scale);
 }
